@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Y and W Image Maker</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,sans-serif;background:#F4F6FB;color:#1A1928;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .card{background:#fff;border:1px solid #E4E6F5;border-radius:16px;padding:28px;width:100%;max-width:560px;box-shadow:0 8px 30px rgba(107,79,187,.10)}
+  h1{font-size:20px;color:#4A35A0;margin-bottom:4px}
+  p.sub{font-size:13px;color:#8A88B0;margin-bottom:20px}
+  textarea{width:100%;min-height:90px;border:1px solid #D6D8EE;border-radius:10px;padding:12px;font-size:14px;font-family:inherit;resize:vertical;color:#1A1928}
+  textarea:focus{outline:none;border-color:#6B4FBB}
+  button{margin-top:14px;width:100%;background:#6B4FBB;color:#fff;border:none;border-radius:10px;padding:13px;font-size:14px;font-weight:700;cursor:pointer}
+  button:hover{background:#4A35A0}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .out{margin-top:20px;text-align:center}
+  .out img{max-width:100%;border-radius:12px;border:1px solid #E4E6F5}
+  .msg{font-size:13px;color:#8A88B0;margin-top:12px}
+  .err{color:#E5484D}
+  a.dl{display:inline-block;margin-top:12px;font-size:13px;color:#0EA5C9}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Y and W Image Maker</h1>
+    <p class="sub">Describe a design. Get a real picture.</p>
+    <textarea id="prompt" placeholder="e.g. Flat-lay mockup of a cobalt blue relaxed-fit tee, cream chunky WEIRDO lettering, white background, soft light"></textarea>
+    <button id="go">Generate image</button>
+    <div class="out" id="out"></div>
+  </div>
+<script>
+  var API_URL = '/api/image';
+  document.getElementById('go').onclick = make;
+  async function make(){
+    var prompt = document.getElementById('prompt').value.trim();
+    var out = document.getElementById('out');
+    var btn = document.getElementById('go');
+    if(!prompt){ out.innerHTML = '<div class="msg err">Type a description first.</div>'; return; }
+    btn.disabled = true;
+    out.innerHTML = '<div class="msg">Drawing it... (10-20 sec)</div>';
+    try{
+      var r = await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt,size:'1024x1024'})});
+      var data = await r.json();
+      if(!r.ok) throw new Error(data.error || 'Something went wrong');
+      out.innerHTML = '<img src="'+data.image+'" alt="design"><br><a class="dl" href="'+data.image+'" download="yw-design.png">Download PNG</a>';
+    }catch(e){
+      out.innerHTML = '<div class="msg err">'+e.message+'</div>';
+    }
+    btn.disabled = false;
+  }
+</script>
+</body>
+</html>
